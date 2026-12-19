@@ -83,7 +83,9 @@ class AccountIn(BaseModel):
 class PensionIn(BaseModel):
     name: Name
     value_pence: int
-    provider: Literal["Smart Pension", "Royal London", "Other"] = "Smart Pension"
+    provider: Literal["Smart Pension", "Royal London", "AJ Bell", "Other"] = (
+        "Smart Pension"
+    )
     employer: str = ""
     monthly_contribution_pence: int = 0
     annual_growth_bp: int = 0
@@ -127,6 +129,7 @@ BANKS = [
 PENSION_PROVIDERS = [
     {"name": "Smart Pension", "logo": "/logos/smart-pension.png"},
     {"name": "Royal London", "logo": "/logos/royal-london.png"},
+    {"name": "AJ Bell", "logo": "/logos/aj-bell.png"},
     {"name": "Other", "logo": ""},
 ]
 

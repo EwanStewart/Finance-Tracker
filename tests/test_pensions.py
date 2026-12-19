@@ -137,6 +137,43 @@ def test_a_database_predating_pensions_gains_an_empty_table(tmp_path):
     assert list_pensions(connect(path)) == []
 
 
+LEGACY_PENSIONS_SCHEMA = (
+    "CREATE TABLE pensions ("
+    "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+    "name TEXT NOT NULL,"
+    "provider TEXT NOT NULL DEFAULT 'Smart Pension'"
+    " CHECK (provider IN ('Smart Pension', 'Royal London', 'Other')),"
+    "employer TEXT NOT NULL DEFAULT '',"
+    "value_pence INTEGER NOT NULL DEFAULT 0,"
+    "monthly_contribution_pence INTEGER NOT NULL DEFAULT 0,"
+    "annual_growth_bp INTEGER NOT NULL DEFAULT 0,"
+    "status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed'))"
+    ");"
+    "INSERT INTO pensions (id, name, provider, employer, value_pence, "
+    "monthly_contribution_pence, annual_growth_bp, status) VALUES "
+    "(1, 'Royal London', 'Royal London', 'Bitwise', 1429800, 0, 500, 'closed');"
+)
+
+
+def test_a_legacy_pensions_table_accepts_aj_bell_and_keeps_its_pots(tmp_path):
+    path = tmp_path / "legacy.db"
+    legacy = sqlite3.connect(str(path))
+    legacy.executescript(LEGACY_PENSIONS_SCHEMA)
+    legacy.close()
+    conn = connect(path)
+
+    insert_pension(
+        conn, Pension(name="AJ Bell SIPP", value_pence=0, provider="AJ Bell")
+    )
+
+    assert [
+        (p.id, p.name, p.provider, p.value_pence, p.status) for p in list_pensions(conn)
+    ] == [
+        (1, "Royal London", "Royal London", 1429800, "closed"),
+        (2, "AJ Bell SIPP", "AJ Bell", 0, "open"),
+    ]
+
+
 def test_snapshot_records_pots_without_moving_the_net_wealth_total():
     conn = connect(":memory:")
     insert_pension(conn, Pension(name="Current job", value_pence=10_000_00))

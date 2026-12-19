@@ -10,7 +10,7 @@ AccountKind = Literal["savings", "credit_card"]
 Bank = Literal["Moneybox", "RBS"]
 
 
-PensionProvider = Literal["Smart Pension", "Royal London", "Other"]
+PensionProvider = Literal["Smart Pension", "Royal London", "AJ Bell", "Other"]
 
 
 PensionStatus = Literal["open", "closed"]

@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS pensions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     provider TEXT NOT NULL DEFAULT 'Smart Pension'
-        CHECK (provider IN ('Smart Pension', 'Royal London', 'Other')),
+        CHECK (provider IN ('Smart Pension', 'Royal London', 'AJ Bell', 'Other')),
     employer TEXT NOT NULL DEFAULT '',
     value_pence INTEGER NOT NULL DEFAULT 0,
     monthly_contribution_pence INTEGER NOT NULL DEFAULT 0,
@@ -111,6 +111,7 @@ def _migrate(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE expenses ADD COLUMN renewal_date TEXT")
         conn.commit()
     _migrate_snapshot_trigger_case(conn)
+    _migrate_pension_providers(conn)
 
 
 def _backfill_banks(conn: sqlite3.Connection) -> None:
@@ -156,6 +157,38 @@ def _migrate_snapshot_trigger_case(conn: sqlite3.Connection) -> None:
     ).fetchone()
     if ddl_row is not None and "'manual'" in ddl_row["sql"]:
         conn.executescript(TRIGGER_CASE_REWRITE)
+
+
+PENSION_PROVIDER_REWRITE = """
+BEGIN;
+ALTER TABLE pensions RENAME TO pensions_old;
+CREATE TABLE pensions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    provider TEXT NOT NULL DEFAULT 'Smart Pension'
+        CHECK (provider IN ('Smart Pension', 'Royal London', 'AJ Bell', 'Other')),
+    employer TEXT NOT NULL DEFAULT '',
+    value_pence INTEGER NOT NULL DEFAULT 0,
+    monthly_contribution_pence INTEGER NOT NULL DEFAULT 0,
+    annual_growth_bp INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed'))
+);
+INSERT INTO pensions (id, name, provider, employer, value_pence,
+        monthly_contribution_pence, annual_growth_bp, status)
+    SELECT id, name, provider, employer, value_pence,
+        monthly_contribution_pence, annual_growth_bp, status
+    FROM pensions_old;
+DROP TABLE pensions_old;
+COMMIT;
+"""
+
+
+def _migrate_pension_providers(conn: sqlite3.Connection) -> None:
+    ddl_row = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type='table' AND name='pensions'"
+    ).fetchone()
+    if "'AJ Bell'" not in ddl_row["sql"]:
+        conn.executescript(PENSION_PROVIDER_REWRITE)
 
 
 INSERT_SQL = (

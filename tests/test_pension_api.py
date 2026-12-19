@@ -104,7 +104,7 @@ def test_pension_projections_honour_custom_months():
     ]
 
 
-def test_pension_providers_lists_both_providers_with_logos():
+def test_pension_providers_lists_every_provider_with_logos():
     client = _client_with_db(connect(":memory:"))
 
     providers = client.get("/pension-providers").json()
@@ -112,6 +112,7 @@ def test_pension_providers_lists_both_providers_with_logos():
     assert [provider["name"] for provider in providers] == [
         "Smart Pension",
         "Royal London",
+        "AJ Bell",
         "Other",
     ]
     assert providers[0]["logo"] == "/logos/smart-pension.png"
@@ -120,7 +121,11 @@ def test_pension_providers_lists_both_providers_with_logos():
 def test_provider_logo_files_are_served():
     client = _client_with_db(connect(":memory:"))
 
-    for logo in ("/logos/smart-pension.png", "/logos/royal-london.png"):
+    for logo in (
+        "/logos/smart-pension.png",
+        "/logos/royal-london.png",
+        "/logos/aj-bell.png",
+    ):
         assert client.get(logo).status_code == 200
 
 
