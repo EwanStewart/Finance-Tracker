@@ -37,11 +37,12 @@ from app.db import (
     update_pension,
 )
 from app.fund import FACTSHEET_URL, FUND_ISIN, FundPriceError, fetch_price
-from app.moneybox import (
-    MoneyboxParseError,
+from app.screens import (
+    SCREENS,
+    ScreenParseError,
     apply_readings,
     import_message,
-    parse_moneybox,
+    parse_screen,
 )
 from app.projections import (
     Account,
@@ -117,7 +118,7 @@ class ExpenseIn(BaseModel):
     renewal_date: str | None = None
 
 
-class MoneyboxImportIn(BaseModel):
+class ScreenImportIn(BaseModel):
     text: str
 
 
@@ -238,15 +239,18 @@ def remove_account(account_id: int, db=Depends(get_db)) -> Response:
     return Response(status_code=204)
 
 
-@app.post("/import/moneybox")
-def import_moneybox(payload: MoneyboxImportIn, db=Depends(get_db)) -> dict:
+@app.post("/import/{bank}")
+def import_screen(bank: str, payload: ScreenImportIn, db=Depends(get_db)) -> dict:
+    screen = SCREENS.get(bank)
+    if screen is None:
+        raise HTTPException(status_code=404, detail=f"no import for {bank}")
     try:
-        readings = parse_moneybox(payload.text)
-    except MoneyboxParseError as error:
+        readings = parse_screen(screen, payload.text)
+    except ScreenParseError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
-    result = apply_readings(db, readings)
+    result = apply_readings(db, screen.bank, readings)
     capture_snapshot(db, trigger="Write")
-    return {**result, "message": import_message(result)}
+    return {**result, "message": import_message(screen.bank, result)}
 
 
 @app.get("/pension-providers")
