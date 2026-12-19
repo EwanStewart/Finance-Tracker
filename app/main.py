@@ -37,6 +37,12 @@ from app.db import (
     update_pension,
 )
 from app.fund import FACTSHEET_URL, FUND_ISIN, FundPriceError, fetch_price
+from app.moneybox import (
+    MoneyboxParseError,
+    apply_readings,
+    import_message,
+    parse_moneybox,
+)
 from app.projections import (
     Account,
     Expense,
@@ -109,6 +115,10 @@ class ExpenseIn(BaseModel):
     amount_pence: int
     cadence: Literal["monthly", "yearly"]
     renewal_date: str | None = None
+
+
+class MoneyboxImportIn(BaseModel):
+    text: str
 
 
 class SnapshotIn(BaseModel):
@@ -226,6 +236,17 @@ def remove_account(account_id: int, db=Depends(get_db)) -> Response:
         raise HTTPException(status_code=404, detail="account not found")
     capture_snapshot(db, trigger="Write")
     return Response(status_code=204)
+
+
+@app.post("/import/moneybox")
+def import_moneybox(payload: MoneyboxImportIn, db=Depends(get_db)) -> dict:
+    try:
+        readings = parse_moneybox(payload.text)
+    except MoneyboxParseError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    result = apply_readings(db, readings)
+    capture_snapshot(db, trigger="Write")
+    return {**result, "message": import_message(result)}
 
 
 @app.get("/pension-providers")
