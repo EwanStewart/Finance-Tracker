@@ -1,3 +1,4 @@
+import logging
 from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
@@ -146,6 +147,8 @@ PENSION_PROVIDERS = [
 
 app = FastAPI(title="Finance-Tracker")
 
+logger = logging.getLogger("finance_tracker")
+
 
 @app.get("/", include_in_schema=False)
 def index():
@@ -247,6 +250,7 @@ def import_screen(bank: str, payload: ScreenImportIn, db=Depends(get_db)) -> dic
     try:
         readings = parse_screen(screen, payload.text)
     except ScreenParseError as error:
+        logger.warning("Refused %s import, %s:\n%s", bank, error, payload.text)
         raise HTTPException(status_code=422, detail=str(error)) from error
     result = apply_readings(db, screen.bank, readings)
     capture_snapshot(db, trigger="Write")

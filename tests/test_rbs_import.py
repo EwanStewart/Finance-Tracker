@@ -56,3 +56,11 @@ def test_import_for_an_unknown_bank_is_not_found():
     response = TestClient(app).post("/import/barclays", json={"text": ""})
 
     assert response.status_code == 404
+
+
+def test_a_refused_import_logs_the_text_it_could_not_read(caplog):
+    app.dependency_overrides[get_db] = lambda: connect(":memory:")
+
+    TestClient(app).post("/import/rbs", json={"text": "Reward CC unreadable"})
+
+    assert "Reward CC unreadable" in caplog.text
