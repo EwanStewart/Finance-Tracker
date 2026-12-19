@@ -1923,14 +1923,16 @@
         function providerTotals(pensions) {
             return providers
                 .map((provider) => ({
+                    provider,
+                    pots: pensions.filter((p) => p.provider === provider.name),
+                }))
+                .filter(({ pots }) => pots.length > 0)
+                .map(({ provider, pots }) => ({
                     name: provider.name,
                     logo: provider.logo,
-                    saved: pensions
-                        .filter((p) => p.provider === provider.name)
-                        .reduce((total, p) => total + p.value_pence, 0),
+                    saved: pots.reduce((total, p) => total + p.value_pence, 0),
                     owed: 0,
-                }))
-                .filter((total) => total.saved > 0);
+                }));
         }
 
         function renderTotalCards(holder, totals) {
