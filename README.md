@@ -21,15 +21,15 @@ The History tab plots net wealth against actual snapshots. Every write to accoun
 
 ![History tab filtered to manual snapshots only](docs/history-manual.png)
 
-## Importing Moneybox balances
+## Importing balances from a screenshot
 
-`POST /import/moneybox` takes `{"text": "..."}`, the text read from a screenshot of the Moneybox Wealth screen. It pairs each account name with its balance in the order they appear, and reads any `x% AER` rate under the name. It saves the balances and rates straight away, takes one snapshot, and returns a `message` listing what changed. It refuses the whole import when the names and balances do not pair up, so scroll the screen so no portfolio total shows.
+`POST /import/moneybox` and `POST /import/rbs` take `{"text": "..."}`, the text read from a screenshot of the Moneybox Wealth screen or the RBS home screen. Each pairs account names with balances in the order they appear. It skips gains, "Available" and "Pending" figures, and reads the rate shown with each savings account. It saves the balances and rates straight away, takes one snapshot, and returns a `message` listing what changed. It refuses the whole import when the names and balances do not pair up, so keep totals off the screen. RBS MyRewards is read but not tracked.
 
 An Apple Shortcut drives it from the phone:
 
 1. Receive images from the Share Sheet.
 2. Extract Text from Image.
-3. Get Contents of URL: `http://photobox.tail79d5cd.ts.net:8001/import/moneybox`, method POST, request body JSON with a `text` field set to the extracted text.
+3. Get Contents of URL: `http://photobox.tail79d5cd.ts.net:8001/import/moneybox`, or `/import/rbs`, method POST, request body JSON with a `text` field set to the extracted text.
 4. Get Dictionary Value `message`, then Show Notification.
 
 ## Run locally
