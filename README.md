@@ -23,7 +23,7 @@ The History tab plots net wealth against actual snapshots. Every write to accoun
 
 ## Importing balances from a screenshot
 
-`POST /import/moneybox` and `POST /import/rbs` take `{"text": "..."}`, the text read from a screenshot of the Moneybox Wealth screen or the RBS home screen. Each pairs account names with balances in the order they appear. It skips gains, "Available" and "Pending" figures, and reads the rate shown with each savings account. It saves the balances and rates straight away, takes one snapshot, and returns a `message` listing what changed. It refuses the whole import when the names and balances do not pair up, so keep totals off the screen. RBS MyRewards is read but not tracked.
+`POST /import/moneybox`, `POST /import/rbs` and `POST /import/auto` take `{"text": "..."}`, the text read from a screenshot of the Moneybox Wealth screen or the RBS home screen. Each pairs account names with balances in the order they appear. It skips gains, "Available" and "Pending" figures, and reads the rate shown with each savings account. It saves the balances and rates straight away, takes one snapshot, and returns a `message` listing what changed. `/import/auto` works out the bank from the account names it finds. It refuses the whole import when the names and balances do not pair up, so keep totals off the screen. RBS MyRewards is read but not tracked.
 
 An Apple Shortcut drives it from the phone:
 

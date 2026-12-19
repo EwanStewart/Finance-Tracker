@@ -42,6 +42,7 @@ from app.screens import (
     SCREENS,
     ScreenParseError,
     apply_readings,
+    detect_screen,
     import_message,
     parse_screen,
 )
@@ -245,9 +246,10 @@ def remove_account(account_id: int, db=Depends(get_db)) -> Response:
 @app.post("/import/{bank}")
 def import_screen(bank: str, payload: ScreenImportIn, db=Depends(get_db)) -> dict:
     screen = SCREENS.get(bank)
-    if screen is None:
+    if screen is None and bank != "auto":
         raise HTTPException(status_code=404, detail=f"no import for {bank}")
     try:
+        screen = screen or detect_screen(payload.text)
         readings = parse_screen(screen, payload.text)
     except ScreenParseError as error:
         logger.warning("Refused %s import, %s:\n%s", bank, error, payload.text)

@@ -137,6 +137,20 @@ def _reading(
     return ScreenReading(account.name, balance, rate)
 
 
+def detect_screen(text: str) -> BankScreen:
+    counts = sorted(
+        (
+            (len(_name_positions(screen, text)), screen.bank)
+            for screen in SCREENS.values()
+        ),
+        reverse=True,
+    )
+    best, runner_up = counts[0], counts[1]
+    if best[0] == 0 or best[0] == runner_up[0]:
+        raise ScreenParseError("could not tell which bank this screenshot is from")
+    return next(screen for screen in SCREENS.values() if screen.bank == best[1])
+
+
 def parse_screen(screen: BankScreen, text: str) -> list[ScreenReading]:
     names = _name_positions(screen, text)
     balances = _balances(text)
