@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.db import connect, insert_account, list_accounts
@@ -7,11 +8,15 @@ from app.main import app, get_db
 from app.projections import Account
 from app.screens import SCREENS, ScreenReading, parse_screen
 
-FIXTURE = Path(__file__).parent / "fixtures" / "rbs-home-ocr.txt"
+FIXTURES = Path(__file__).parent / "fixtures"
+FIXTURE = FIXTURES / "rbs-home-ocr.txt"
 
 
-def test_reads_the_home_screen_from_ocr_text():
-    readings = parse_screen(SCREENS["rbs"], FIXTURE.read_text(encoding="utf-8"))
+@pytest.mark.parametrize("fixture", ["rbs-home-ocr.txt", "rbs-home-ios.txt"])
+def test_reads_the_home_screen_from_ocr_text(fixture):
+    text = (FIXTURES / fixture).read_text(encoding="utf-8")
+
+    readings = parse_screen(SCREENS["rbs"], text)
 
     assert readings == [
         ScreenReading("Current Account", 1_234_56),

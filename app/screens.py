@@ -50,11 +50,11 @@ SCREENS = {
     "rbs": BankScreen(
         bank="RBS",
         accounts=(
-            _account("Current Account", r"\bReward\b(?!\s*CC)", reads_rate=False),
-            _account("Credit Card", r"Reward\s*CC", reads_rate=False),
+            _account("Current Account", r"\bRew[a1]rd\b(?!\s*CC)", reads_rate=False),
+            _account("Credit Card", r"Rew[a1]rd\s*CC", reads_rate=False),
             _account("Abroad CC", r"Abroad\s*CC", reads_rate=False),
             _account("Digital Regular Saver", r"Digital\s+Regular\s+Saver"),
-            _account(None, r"MyRewards", reads_rate=False),
+            _account(None, r"MyRew[a1]rds", reads_rate=False),
         ),
         rate=re.compile(r"(\d+(?:\.\d+)?)\s*%"),
         rate_before_name=True,
